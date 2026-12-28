@@ -41,10 +41,11 @@ describe('backup', () => {
   const photos = { 'a1.jpg': new Uint8Array([1, 2, 3]), 'a1-cut.webp': new Uint8Array([4]) };
   it('comes back exactly as saved', () => {
     const profile = { ...emptyProfile, name: 'Meera', tone: 3, styles: ['Bold'] };
-    expect(unpackBackup(packBackup({ profile, items: [item()], photos }))).toEqual({ profile, items: [item()], photos });
+    const looks = [{ id: 'l1', items: ['a1'], name: 'Gold skirt', plan: 'office', savedAt: 7 }];
+    expect(unpackBackup(packBackup({ profile, items: [item()], looks, photos }))).toEqual({ profile, items: [item()], looks, photos });
   });
   it('drops items without a photo and falls back when only the cut-out is missing', () => {
-    const back = unpackBackup(packBackup({ profile: emptyProfile, items: [item(), item({ id: 'b2', photo: 'b2.jpg' })], photos: { 'a1.jpg': photos['a1.jpg'] } }));
+    const back = unpackBackup(packBackup({ profile: emptyProfile, items: [item(), item({ id: 'b2', photo: 'b2.jpg' })], looks: [], photos: { 'a1.jpg': photos['a1.jpg'] } }));
     expect(back.items).toEqual([item({ cutout: null, useOriginal: true })]);
   });
   it('refuses other files', () => expect(() => unpackBackup(new Uint8Array([1, 2, 3]))).toThrow('not a My Wardrobe backup'));

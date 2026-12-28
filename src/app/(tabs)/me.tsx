@@ -1,18 +1,22 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../../components/Avatar';
-import { row, sheet, soft, white } from '../../components/theme';
+import { LookBoard } from '../../components/LookBoard';
+import { font, row, sheet, soft, white } from '../../components/theme';
 import { Button, NoticeSheet, Pill, TextButton, Title, Txt, type Notice } from '../../components/ui';
 import { openBackup, saveBackup } from '../../data/backup';
-import { cmToFeet } from '../../data/model';
+import { cmToFeet, type Item } from '../../data/model';
 import { deleteEverything, useStore } from '../../data/store';
+import { planById } from '../../outfits/occasions';
 
 export default function Me() {
   const { top } = useSafeAreaInsets();
   const p = useStore((s) => s.profile);
-  const count = useStore((s) => s.items.length);
+  const items = useStore((s) => s.items);
+  const looks = useStore((s) => s.looks);
+  const count = items.length;
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const details = [
@@ -46,6 +50,19 @@ export default function Me() {
         <Pill title="Edit" onPress={() => router.push('/profile?edit=1')} style={{ backgroundColor: white }} />
       </View>
       <ScrollView style={[sheet, { flex: 1 }]} contentContainerStyle={{ padding: 24, gap: 8 }}>
+        {!!looks.length && (
+          <View style={{ marginBottom: 14, gap: 12 }}>
+            <Title size={26}>Saved looks</Title>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 24 }}>
+              {looks.map((l) => (
+                <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={`${l.name}, saved look`} onPress={() => router.push({ pathname: '/look/[id]', params: { id: l.id } })}>
+                  <LookBoard width={156} tint={l.plan ? planById(l.plan).tint : '#ffe0e6'} items={l.items.map((id) => items.find((i) => i.id === id)).filter((i): i is Item => !!i)} />
+                  <Txt numberOfLines={1} style={{ fontFamily: font.bold, fontSize: 14, textAlign: 'center', width: 156, marginTop: 6 }}>{l.name}</Txt>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        )}
         <Title size={26}>Back up your wardrobe</Title>
         <Txt style={{ color: soft }}>With no account, a lost phone means a lost wardrobe. Save one file to Drive, email or anywhere you like.</Txt>
         <Button title="Save a backup file" busy={busy} disabled={!count} onPress={() => run(saveBackup, 'The backup did not save')} style={{ marginTop: 8 }} />

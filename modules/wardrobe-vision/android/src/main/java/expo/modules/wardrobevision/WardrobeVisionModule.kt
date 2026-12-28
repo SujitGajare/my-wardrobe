@@ -59,6 +59,7 @@ class WardrobeVisionModule : Module() {
         sessions.getOrPut(modelUri) {
           val options = OrtSession.SessionOptions()
           options.setIntraOpNumThreads(min(4, Runtime.getRuntime().availableProcessors()))
+          options.addConfigEntry("session.intra_op.allow_spinning", "0") // waiting threads sleep, which saves battery
           env.createSession(fileOf(modelUri).path, options)
         }
       }

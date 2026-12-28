@@ -29,6 +29,9 @@ export type Profile = {
   photo: string | null;
 };
 
+/** A look she saved, as the ids of its items. */
+export type SavedLook = { id: string; items: string[]; name: string; plan: string | null; savedAt: number };
+
 export const emptyProfile: Profile = { name: '', heightCm: null, weightKg: null, metric: true, tone: null, styles: [], photo: null };
 
 export const itemName = (i: Pick<Item, 'type' | 'color'>) => {
@@ -93,6 +96,12 @@ export function readItem(v: any): Item | null {
     worn: strings(v.worn).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort(),
     addedAt: typeof v.addedAt === 'number' ? v.addedAt : 0,
   };
+}
+
+export function readLook(v: any): SavedLook | null {
+  const items = strings(v?.items);
+  if (typeof v?.id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(v.id) || !items.length) return null;
+  return { id: v.id, items, name: typeof v.name === 'string' ? v.name : 'My look', plan: typeof v.plan === 'string' ? v.plan : null, savedAt: typeof v.savedAt === 'number' ? v.savedAt : 0 };
 }
 
 export function readProfile(v: any): Profile | null {

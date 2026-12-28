@@ -97,7 +97,7 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
           <ChipRow>{occasionChoices.map((o) => <Chip key={o} title={o} on={item.occasions.includes(o)} onPress={() => change({ occasions: item.occasions.includes(o) ? item.occasions.filter((x) => x !== o) : [...item.occasions, o] })} />)}</ChipRow>
         </View>
         <TextButton title="Remove this item" color="#b4112f"
-          onPress={() => setNotice({ title: 'Remove this item?', text: 'Its photo is deleted from the app. You can photograph it again later.', action: { title: 'Remove it', danger: true, run: () => removeItem(item.id) } })} />
+          onPress={() => setNotice({ title: 'Remove this item?', text: 'Its photo and any saved looks with it are deleted. You can photograph it again later.', action: { title: 'Remove it', danger: true, run: () => removeItem(item.id) } })} />
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingBottom: bottom + 16, paddingTop: 6 }}>
         <Button title={editing ? 'Save' : last ? 'Done, open my wardrobe' : 'Looks right, next'} onPress={() => { change({ checked: true }); onNext(); }} />

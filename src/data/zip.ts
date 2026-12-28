@@ -1,10 +1,10 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
-import { photoName, readItem, readProfile, type Item, type Profile } from './model';
+import { photoName, readItem, readLook, readProfile, type Item, type Profile, type SavedLook } from './model';
 
-export type Backup = { profile: Profile; items: Item[]; photos: Record<string, Uint8Array> };
+export type Backup = { profile: Profile; items: Item[]; looks: SavedLook[]; photos: Record<string, Uint8Array> };
 
-export function packBackup({ profile, items, photos }: Backup): Uint8Array {
-  const files: Zippable = { 'wardrobe.json': strToU8(JSON.stringify({ app: 'my-wardrobe', version: 1, profile, items })) };
+export function packBackup({ profile, items, looks, photos }: Backup): Uint8Array {
+  const files: Zippable = { 'wardrobe.json': strToU8(JSON.stringify({ app: 'my-wardrobe', version: 1, profile, items, looks })) };
   for (const [name, bytes] of Object.entries(photos)) files[`photos/${name}`] = [bytes, { level: 0 }]; // photos are already compressed
   return zipSync(files);
 }
@@ -29,7 +29,8 @@ export function unpackBackup(bytes: Uint8Array): Backup {
     .map(readItem)
     .filter((i: Item | null): i is Item => !!i && i.photo in photos)
     .map((i: Item) => (i.cutout && !(i.cutout in photos) ? { ...i, cutout: null, useOriginal: true } : i));
+  const looks = (Array.isArray(data.looks) ? data.looks : []).map(readLook).filter((l: SavedLook | null): l is SavedLook => !!l);
   const profile = readProfile(data.profile) ?? readProfile({})!;
   if (profile.photo && !(profile.photo in photos)) profile.photo = null;
-  return { profile, items, photos };
+  return { profile, items, looks, photos };
 }
