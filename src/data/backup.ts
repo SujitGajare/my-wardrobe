@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { today } from './model';
 import { readPhoto, writePhoto } from './photos';
 import { getState, mergeBackup } from './store';
-import { packBackup, unpackBackup } from './zip';
+import { BackupError, packBackup, unpackBackup } from './zip';
 
 /** Makes one file with everything and lets her choose where it goes: Drive, Files, email. */
 export async function saveBackup() {
@@ -32,3 +32,5 @@ export async function openBackup(): Promise<number | null> {
   file.delete();
   return items.length;
 }
+
+export const whyItFailed = (e: unknown) => (e instanceof BackupError ? e.message : 'Something went wrong on this phone. Try again, or choose another place for the file.');

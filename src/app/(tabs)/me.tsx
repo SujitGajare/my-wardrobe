@@ -6,7 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { LookBoard } from '../../components/LookBoard';
 import { font, row, sheet, soft, white } from '../../components/theme';
 import { Button, NoticeSheet, Pill, TextButton, Title, Txt, type Notice } from '../../components/ui';
-import { openBackup, saveBackup } from '../../data/backup';
+import { openBackup, saveBackup, whyItFailed } from '../../data/backup';
 import { cmToFeet, type Item } from '../../data/model';
 import { deleteEverything, useStore } from '../../data/store';
 import { planById } from '../../outfits/occasions';
@@ -29,7 +29,7 @@ export default function Me() {
     try {
       await job();
     } catch (e) {
-      setNotice({ title: failed, text: (e as Error).message });
+      setNotice({ title: failed, text: whyItFailed(e) });
     } finally {
       setBusy(false);
     }

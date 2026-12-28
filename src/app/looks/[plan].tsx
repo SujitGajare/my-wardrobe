@@ -69,7 +69,7 @@ export default function Looks() {
               <Title size={28} style={{ flex: 1 }}>{look.name}</Title>
               <Pill title={kept ? 'Saved' : 'Save'} onPress={() => (kept ? removeLook(kept.id) : saveLook(ids, look.name, plan.id))} />
             </View>
-            {at === 0 && looks.length > 1 && !look.simple && <Txt style={{ alignSelf: 'flex-start', marginBottom: 2, backgroundColor: '#ffd97a', borderRadius: 14, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 4, fontFamily: font.bold, fontSize: 13, lineHeight: 18 }}>Best for you</Txt>}
+            {at === 0 && looks.length > 1 && !look.simple && !look.missing && <Txt style={{ alignSelf: 'flex-start', marginBottom: 2, backgroundColor: '#ffd97a', borderRadius: 14, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 4, fontFamily: font.bold, fontSize: 13, lineHeight: 18 }}>Best for you</Txt>}
             {look.missing && <Txt style={{ fontSize: 15, lineHeight: 21, fontFamily: font.bold }}>Still needs {look.missing}. Add {look.missing === 'shoes' ? 'them' : 'it'} if you own {look.missing === 'shoes' ? 'a pair' : 'one'}.</Txt>}
             {look.reasons.slice(0, look.missing ? 1 : 2).map((r, n) => <Txt key={r} style={{ fontSize: 15, lineHeight: 21, color: n ? soft : ink }}>{r}</Txt>)}
           </ScrollView>

@@ -18,7 +18,7 @@ function place(items: Item[]): { item: Item; box: Box }[] {
       if (item.type === 'kurta') return [58, 10, 184, 214, 3];
       if (item.type === 'dupatta' || item.type === 'scarf') return [224, 176, 70, 104, 4];
       switch (typeInfo(item.type).category) {
-        case 'Tops': return has('saree') ? [84, 8, 132, 118, 3] : [68, 10, 164, 172, 3];
+        case 'Tops': return has('saree') ? [84, 8, 132, 118, 1] : [68, 10, 164, 172, 3];
         case 'Bottoms': return legs ? [80, 158, 140, 206, 2] : [50, 160, 200, 174, 2];
         case 'Layers': return [214, 90, 82, 120, 1];
         case 'Shoes': return [204, 308, 84, 80, 5];

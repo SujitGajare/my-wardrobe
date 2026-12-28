@@ -1,6 +1,9 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { photoName, readItem, readLook, readProfile, type Item, type Profile, type SavedLook } from './model';
 
+/** A problem she can understand and act on; its message is shown as it is. */
+export class BackupError extends Error {}
+
 export type Backup = { profile: Profile; items: Item[]; looks: SavedLook[]; photos: Record<string, Uint8Array> };
 
 export function packBackup({ profile, items, looks, photos }: Backup): Uint8Array {
@@ -16,10 +19,10 @@ export function unpackBackup(bytes: Uint8Array): Backup {
     files = unzipSync(bytes);
     data = JSON.parse(strFromU8(files['wardrobe.json']));
   } catch {
-    throw new Error('This is not a My Wardrobe backup file.');
+    throw new BackupError('This is not a My Wardrobe backup file.');
   }
-  if (data?.app !== 'my-wardrobe') throw new Error('This is not a My Wardrobe backup file.');
-  if (data.version !== 1) throw new Error('This backup is from a newer version of the app. Update the app and try again.');
+  if (data?.app !== 'my-wardrobe') throw new BackupError('This is not a My Wardrobe backup file.');
+  if (data.version !== 1) throw new BackupError('This backup is from a newer version of the app. Update the app and try again.');
   const photos: Record<string, Uint8Array> = {};
   for (const [path, content] of Object.entries(files)) {
     const name = path.replace(/^photos\//, '');

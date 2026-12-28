@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, NoticeSheet, TextButton, Title, Txt, type Notice } from '../components/ui';
-import { openBackup } from '../data/backup';
+import { openBackup, whyItFailed } from '../data/backup';
 import { getState } from '../data/store';
 
 // Placed on a 390 x 470 board that shrinks or grows with the screen.
@@ -32,7 +32,7 @@ export default function Welcome() {
     try {
       if ((await openBackup()) !== null) router.replace('/wardrobe');
     } catch (e) {
-      setNotice({ title: 'That file did not open', text: (e as Error).message });
+      setNotice({ title: 'That file did not open', text: whyItFailed(e) });
     } finally {
       setBusy(false);
     }
