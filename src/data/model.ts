@@ -13,6 +13,8 @@ export type Item = {
   fabric: string | null;
   occasions: string[];
   typeGuesses: TypeId[];
+  /** The app could not tell its first two guesses apart and she has not settled it yet. */
+  unsure: boolean;
   colorGuesses: ColorId[];
   /** Days she wore it, as YYYY-MM-DD, oldest first. */
   worn: string[];
@@ -91,6 +93,7 @@ export function readItem(v: any): Item | null {
     color: oneOf(v.color, colorIds, 'multi'),
     fabric: typeof v.fabric === 'string' ? v.fabric : null,
     occasions: strings(v.occasions),
+    unsure: v.unsure === true,
     typeGuesses: strings(v.typeGuesses).filter((x): x is TypeId => typeIds.includes(x as TypeId)),
     colorGuesses: strings(v.colorGuesses).filter((x): x is ColorId => colorIds.includes(x as ColorId)),
     worn: strings(v.worn).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort(),

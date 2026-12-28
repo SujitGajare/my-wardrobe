@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cmToFeet, emptyProfile, itemName, lastWorn, parseHeight, parseWeight, readItem, type Item } from '../src/data/model';
 import { packBackup, unpackBackup } from '../src/data/zip';
-import { distance, forJewellery, guessColors } from '../src/vision/color';
+import { distance, forJewellery, guessColors, withPattern } from '../src/vision/color';
 import { toMask } from '../src/vision/mask';
 
 const item = (over: Partial<Item> = {}): Item => ({
   id: 'a1', photo: 'a1.jpg', cutout: 'a1-cut.webp', useOriginal: false, status: 'ready', checked: true, type: 'skirt', color: 'gold', fabric: 'Satin',
-  occasions: ['Office'], typeGuesses: ['skirt'], colorGuesses: ['gold'], worn: ['2026-12-01'], addedAt: 5, ...over,
+  occasions: ['Office'], unsure: false, typeGuesses: ['skirt'], colorGuesses: ['gold'], worn: ['2026-12-01'], addedAt: 5, ...over,
 });
 
 describe('profile input', () => {
@@ -75,7 +75,7 @@ describe('colour', () => {
       rgb.set(i < 50 ? [30, 35, 65] : [225, 225, 222], i * 3);
       alpha[i] = i < 50 ? 255 : 0;
     }
-    expect(guessColors(rgb, alpha)[0]).toBe('navy');
+    expect(guessColors(rgb, alpha).colors[0]).toBe('navy');
   });
 });
 
@@ -89,4 +89,10 @@ describe('cut-out', () => {
     expect(m.alpha[0]).toBe(0);
   });
   it('gives up when nothing stands out', () => expect(toMask(new Float32Array(100 * 100).fill(0.01), 100)).toBeNull());
+});
+
+it('calls a mixed print many colours, but keeps the main colour of a dress with small flowers', () => {
+  expect(withPattern({ colors: ['beige', 'grey', 'gold'], share: 0.5 }, 0.1)[0]).toBe('multi');
+  expect(withPattern({ colors: ['navy', 'white', 'red'], share: 0.8 }, 0.1)).toEqual(['navy', 'white', 'multi', 'red']);
+  expect(withPattern({ colors: ['green', 'brown'], share: 0.4 }, -0.1)).toEqual(['green', 'brown']);
 });

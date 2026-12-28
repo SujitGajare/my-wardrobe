@@ -114,6 +114,9 @@ function nameOf(look: Item[]): string {
 
 const tooSimple = (look: Item[], plan: Plan) => look.some((i) => ['Tops', 'Bottoms', 'Dresses'].includes(typeInfo(i.type).category) && dressiness(i) < plan.dress - 1.5);
 
+/** How the two main pieces sit together, or null for a dress on its own. Every screen judges colours by this. */
+const mainPair = ([a, b]: Item[]) => (a && b && ['Tops', 'Bottoms', 'Sarees', 'Dresses'].includes(typeInfo(b.type).category) ? pair(a.color, b.color) : null);
+
 /** Two honest sentences: one about her, one about the outfit or the plan. `said` keeps the looks from repeating each other. */
 function explain(look: Item[], plan: Plan, me: Profile, today: string, said: Set<string>): string[] {
   const [a, b] = look;
@@ -121,7 +124,7 @@ function explain(look: Item[], plan: Plan, me: Profile, today: string, said: Set
   const kind = (i: Item) => typeInfo(i.type).label.toLowerCase();
   const plural = (i: Item) => /(s|ings|es)$/.test(kind(i)) && i.type !== 'dress';
   const near = look.find((i) => ['Tops', 'Dresses', 'Sarees'].includes(typeInfo(i.type).category) && flatters(me.tone, i.color));
-  const heels = look.find((i) => i.type === 'heels');
+  const heels = look.find((i) => i.type === 'heels' && !i.unsure);
   const you: [string, string | false | null | undefined][] = [
     ['tone', near && `${colour(near)} looks lovely with your skin tone.`],
     ['traditional', me.styles.includes('Traditional') && ethnicTypes.has(a.type) && 'Traditional is one of your styles.'],
@@ -137,11 +140,11 @@ function explain(look: Item[], plan: Plan, me: Profile, today: string, said: Set
   const why: [string, string | false | null | undefined][] = [
     ['tradition', plan.loves?.includes(a.color) && `${colour(a)} is just right for ${plan.label}.`],
     ['jewel', jewel && `The ${kind(jewel)} ${plural(jewel) ? 'pick' : 'picks'} up the ${colour(jewel).toLowerCase()} in the outfit.`],
-    ['pair', b && !isShoe(b) && pair(a.color, b.color) === 1 && `${colour(a)} and ${colour(b).toLowerCase()} are made for each other.`],
+    ['pair', mainPair(look) === 1 && `${colour(a)} and ${colour(b).toLowerCase()} are made for each other.`],
     ['rested', rested && `You have not worn the ${kind(rested)} for ${Math.round(days(rested, today)! / 7)} weeks.`],
     ['metal', metals.length > 1 && new Set(metals.map(metalOf)).size === 1 && `All the jewellery is ${metalOf(metals[0])}, so it reads as a set.`],
     ['dressy', plan.dress >= 3 && dressiness(a) >= 3 && `Dressy enough for ${plan.festive ? 'the celebration' : 'the night'}.`],
-    ['shoes', shoe && ['flats', 'sandals', 'trainers'].includes(shoe.type) && (plan.festive ? 'Flat shoes, so you can stand and dance for hours.' : 'Comfortable shoes for a long day.')],
+    ['shoes', shoe && !shoe.unsure && ['flats', 'sandals', 'trainers'].includes(shoe.type) && (plan.festive ? 'Flat shoes, so you can stand and dance for hours.' : 'Comfortable shoes for a long day.')],
     ['calm', look.filter((i) => !isNeutral(i.color)).length === 1 && look.every((i) => i.color !== 'multi') && 'One colour does the talking and the rest stays quiet.'],
     ['plan', plan.dress >= 2 ? 'Neat from head to toe.' : 'Easy to wear and easy to move in.'],
   ];
@@ -225,8 +228,9 @@ export function goesWith(item: Item, all: Item[], count = 3): Item[] {
 
 /** A word on the colours of a look she puts together herself. Never a scolding. */
 export function verdict(items: Item[], me: Profile): string {
-  const h = harmony(items, me);
-  return h > 1.7 ? 'Made for each other' : h > 0.9 ? 'Easy match' : h > 0.2 ? 'Something different' : 'A daring mix';
+  const main = mainPair(items);
+  if (main !== null) return main === 1 ? 'Made for each other' : main > 0 ? 'Easy match' : main > -0.5 ? 'Something different' : 'A daring mix';
+  return harmony(items, me) > 0.6 ? 'Easy match' : 'Something different';
 }
 
 /** Changes everything she has not pinned: tries a few random looks and keeps the one whose colours sit best. */

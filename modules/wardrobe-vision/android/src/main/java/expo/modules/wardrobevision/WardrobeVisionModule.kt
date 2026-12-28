@@ -3,11 +3,14 @@ package expo.modules.wardrobevision
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
@@ -113,6 +116,30 @@ class WardrobeVisionModule : Module() {
       val format = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
       FileOutputStream(file).use { cut.compress(format, 88, it) }
       mapOf("width" to cut.width, "height" to cut.height)
+    }
+
+    // Copies a file into the phone's Downloads folder, which needs no permission from Android 10 on.
+    // Returns the name it got there, or null on older phones.
+    AsyncFunction("saveToDownloads") { uri: String, name: String, mimeType: String ->
+      if (Build.VERSION.SDK_INT < 29) return@AsyncFunction null
+      val resolver = (appContext.reactContext ?: throw VisionException("The app is closing")).contentResolver
+      val values = ContentValues().apply {
+        put(MediaStore.Downloads.DISPLAY_NAME, name)
+        put(MediaStore.Downloads.MIME_TYPE, mimeType)
+        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+        put(MediaStore.Downloads.IS_PENDING, 1)
+      }
+      val target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw VisionException("Downloads is not available")
+      try {
+        (resolver.openOutputStream(target) ?: throw VisionException("Downloads is not available")).use { out ->
+          fileOf(uri).inputStream().use { it.copyTo(out) }
+        }
+        resolver.update(target, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+      } catch (e: Exception) {
+        resolver.delete(target, null, null) // no half-written backup may stay behind
+        throw e
+      }
+      resolver.query(target, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
     }
 
     AsyncFunction("release") {

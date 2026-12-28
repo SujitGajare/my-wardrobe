@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ItemImage } from '../../components/ItemImage';
 import { font, hot, ink, row, soft, white } from '../../components/theme';
-import { Button, Chip, ChipRow, Pill, Title, Txt } from '../../components/ui';
+import { Button, Chip, ChipRow, ColorDot, Pill, Title, Txt } from '../../components/ui';
 import { categories, colorIds, colors, occasions, typeInfo, type ColorId } from '../../data/catalog';
 import { itemName, type Item } from '../../data/model';
 import { useStore } from '../../data/store';
@@ -65,7 +65,7 @@ export default function Wardrobe() {
           <>
             <ChipRow inset={20}>{colorIds.filter((c) => items.some((i) => i.color === c)).map((c) => (
               <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: color === c }} onPress={() => setColor(color === c ? null : c)} style={[row, { gap: 8, minHeight: 44, borderRadius: 22, paddingHorizontal: 14, backgroundColor: color === c ? ink : '#f3eef2' }]}>
-                <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: colors[c].hex, borderWidth: 1, borderColor: 'rgba(31,18,32,0.15)' }} />
+                <ColorDot color={colors[c].hex} many={c === 'multi'} style={{ width: 18, height: 18 }} />
                 <Txt style={{ fontFamily: font.bold, fontSize: 15, color: color === c ? white : ink }}>{colors[c].label}</Txt>
               </Pressable>
             ))}</ChipRow>

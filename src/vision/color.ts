@@ -58,7 +58,7 @@ const percentile = (v: number[], p: number) => v.sort((a, b) => a - b)[Math.floo
  * Best guesses first. rgb and alpha are the same size.
  * A pale sheet or wall behind the item is used as the white reference, which corrects yellow indoor light.
  */
-export function guessColors(rgb: Uint8Array, alpha: Uint8Array): ColorId[] {
+export function guessColors(rgb: Uint8Array, alpha: Uint8Array): { colors: ColorId[]; /** How much of the item the first colour covers, 0 to 1. */ share: number } {
   const n = alpha.length;
   const gain = [1, 1, 1];
   const back: number[][] = [[], [], []];
@@ -84,7 +84,16 @@ export function guessColors(rgb: Uint8Array, alpha: Uint8Array): ColorId[] {
     }
     votes.set(best.id, (votes.get(best.id) ?? 0) + (best.id === 'grey' || best.id === 'black' ? 0.8 : 1));
   }
-  return [...votes].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  const ranked = [...votes].sort((a, b) => b[1] - a[1]);
+  const total = ranked.reduce((sum, [, v]) => sum + v, 0);
+  return { colors: ranked.map(([id]) => id), share: total ? ranked[0][1] / total : 1 };
+}
+
+/** A print with no clear main colour is "Many colours"; a print on one main colour keeps that colour and only offers it. */
+export function withPattern({ colors, share }: { colors: ColorId[]; share: number }, pattern: number): ColorId[] {
+  if (pattern > 0.035 && share < 0.66) return ['multi', ...colors];
+  if (pattern > 0) return [...colors.slice(0, 2), 'multi', ...colors.slice(2)];
+  return colors;
 }
 
 /** Shiny metal photographs as grey or brown, so jewellery is offered as silver or gold first. */

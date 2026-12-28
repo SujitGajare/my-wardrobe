@@ -56,10 +56,18 @@ export const ChipRow = ({ children, inset = 24 }: { children: ReactNode; inset?:
   <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -inset, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: inset }}>{children}</ScrollView>
 );
 
-export const Swatch = ({ color, label, on, onPress, size = 44 }: { color: string; label: string; on: boolean; onPress: () => void; size?: number }) => (
+/** A filled circle in one colour, or in four quarters for "Many colours", which would otherwise look white. */
+export const ColorDot = ({ color, many, style }: { color: string; many?: boolean; style?: StyleProp<ViewStyle> }) => (
+  <View style={[{ borderRadius: 50, overflow: 'hidden', flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color }, style]}>
+    {many && ['#e0457b', '#f2b632', '#2f9e8f', '#3f6fd1'].map((c) => <View key={c} style={{ width: '50%', height: '50%', backgroundColor: c }} />)}
+    <View style={{ position: 'absolute', inset: 0, borderRadius: 50, borderWidth: 1, borderColor: 'rgba(31,18,32,0.12)' }} />
+  </View>
+);
+
+export const Swatch = ({ color, many, label, on, onPress, size = 44 }: { color: string; many?: boolean; label: string; on: boolean; onPress: () => void; size?: number }) => (
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress}
     style={{ width: size, height: size, borderRadius: size / 2, borderWidth: on ? 3 : 0, borderColor: ink, padding: on ? 3 : 4 }}>
-    <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: color, borderWidth: 1, borderColor: 'rgba(31,18,32,0.12)' }} />
+    <ColorDot color={color} many={many} style={{ flex: 1 }} />
   </Pressable>
 );
 

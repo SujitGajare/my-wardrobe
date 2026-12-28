@@ -1,10 +1,10 @@
 import { photoUri } from '../data/photos';
-import type { ColorId, TypeId } from '../data/catalog';
-import { guessColors } from './color';
+import { typeInfo, type ColorId, type TypeId } from '../data/catalog';
+import { forJewellery, guessColors, withPattern } from './color';
 import { MASK, toFloats, toInput, toMask, type Mask } from './mask';
 import { cutoutModel, typeModel } from './models';
 import { vision } from './native';
-import { rankTypes } from './type';
+import { patternScore, rankTypes } from './type';
 
 const SAMPLE = 80;
 
@@ -23,7 +23,9 @@ export async function cutOut(photo: string, out: string, maxSize = 900) {
   return mask;
 }
 
-export type Analysis = { hasCutout: boolean; types: TypeId[]; colors: ColorId[] };
+export type Analysis = { hasCutout: boolean; types: TypeId[]; unsure: boolean; colors: ColorId[] };
+
+const canBePatterned = ['Tops', 'Bottoms', 'Dresses', 'Layers', 'Bags'];
 
 /** Everything the app guesses about one photo. The type is read from the original photo: phase 1 showed the cut-out does worse. */
 export async function analyse(photo: string, cutoutName: string): Promise<Analysis> {
@@ -31,7 +33,8 @@ export async function analyse(photo: string, cutoutName: string): Promise<Analys
   const mask = await cutOut(photo, cutoutName);
   const pixels = await vision.readPixels(uri, 224, 224, true);
   const input = toInput(pixels, [0.48145466, 0.4578275, 0.40821073], [0.26862954, 0.26130258, 0.27577711]);
-  const types = rankTypes(toFloats(await vision.runModel(await typeModel(), input, [1, 3, 224, 224])));
+  const described = toFloats(await vision.runModel(await typeModel(), input, [1, 3, 224, 224]));
+  const { types, unsure } = rankTypes(described);
 
   const small = await vision.readPixels(uri, SAMPLE, SAMPLE, false);
   const alpha = new Uint8Array(SAMPLE * SAMPLE).fill(255);
@@ -39,5 +42,8 @@ export async function analyse(photo: string, cutoutName: string): Promise<Analys
     const step = MASK / SAMPLE;
     for (let y = 0; y < SAMPLE; y++) for (let x = 0; x < SAMPLE; x++) alpha[y * SAMPLE + x] = mask.alpha[Math.floor((y + 0.5) * step) * MASK + Math.floor((x + 0.5) * step)];
   }
-  return { hasCutout: !!mask, types, colors: guessColors(small, alpha) };
+  const seen = guessColors(small, alpha);
+  const { category } = typeInfo(types[0]);
+  const colors = category === 'Jewellery' ? forJewellery(seen.colors) : canBePatterned.includes(category) && mask ? withPattern(seen, patternScore(described)) : seen.colors;
+  return { hasCutout: !!mask, types, unsure, colors };
 }

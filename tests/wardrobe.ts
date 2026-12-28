@@ -3,7 +3,7 @@ import type { Item } from '../src/data/model';
 
 export const make = (id: string, type: TypeId, color: ColorId, over: Partial<Item> = {}): Item => ({
   id, type, color, fabric: null, photo: `${id}.jpg`, cutout: `${id}-cut.webp`, useOriginal: false, status: 'ready', checked: true, occasions: [...typeInfo(type).occasions],
-  typeGuesses: [], colorGuesses: [], worn: [], addedAt: 0, ...over,
+  typeGuesses: [], unsure: false, colorGuesses: [], worn: [], addedAt: 0, ...over,
 });
 
 /** A mixed Indian and Western wardrobe, like the one in the design. */

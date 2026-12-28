@@ -3,7 +3,7 @@
     "name": "My Wardrobe",
     "slug": "my-wardrobe",
     "scheme": "mywardrobe",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.mywardrobe.outfits",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#ffb9c6",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -6,7 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { LookBoard } from '../../components/LookBoard';
 import { font, row, sheet, soft, white } from '../../components/theme';
 import { Button, NoticeSheet, Pill, TextButton, Title, Txt, type Notice } from '../../components/ui';
-import { openBackup, saveBackup, whyItFailed } from '../../data/backup';
+import { openBackup, saveBackup, sendBackup, whyItFailed } from '../../data/backup';
 import { cmToFeet, type Item } from '../../data/model';
 import { deleteEverything, useStore } from '../../data/store';
 import { planById } from '../../outfits/occasions';
@@ -34,6 +34,10 @@ export default function Me() {
       setBusy(false);
     }
   };
+  const save = () => run(async () => {
+    const name = await saveBackup();
+    if (name) setNotice({ title: 'Saved on this phone', text: `"${name}" is in your Downloads folder. Send a copy to Drive or email too, in case you lose the phone.` });
+  }, 'The backup did not save');
   const restore = () => run(async () => {
     const n = await openBackup();
     if (n !== null) setNotice({ title: 'Your backup is back', text: `${n} ${n === 1 ? 'item is' : 'items are'} in your wardrobe again.` });
@@ -64,8 +68,9 @@ export default function Me() {
           </View>
         )}
         <Title size={26}>Back up your wardrobe</Title>
-        <Txt style={{ color: soft }}>With no account, a lost phone means a lost wardrobe. Save one file to Drive, email or anywhere you like.</Txt>
-        <Button title="Save a backup file" busy={busy} disabled={!count} onPress={() => run(saveBackup, 'The backup did not save')} style={{ marginTop: 8 }} />
+        <Txt style={{ color: soft }}>With no account, a lost phone means a lost wardrobe. Keep one file on this phone and a copy in Drive or email.</Txt>
+        <Button title="Save to this phone" busy={busy} disabled={!count} onPress={save} style={{ marginTop: 8 }} />
+        {!!count && <TextButton title="Send to Drive or email" onPress={() => run(sendBackup, 'The backup did not save')} style={{ alignSelf: 'center' }} />}
         <TextButton title="Open a backup file" onPress={restore} style={{ alignSelf: 'center' }} />
         <View style={{ height: 1, backgroundColor: '#eee6ec', marginVertical: 12 }} />
         <Title size={26}>Your privacy</Title>

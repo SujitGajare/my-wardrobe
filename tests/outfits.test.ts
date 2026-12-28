@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { typeInfo, type TypeId } from '../src/data/catalog';
 import { emptyProfile, type Item } from '../src/data/model';
-import { goesWith, suggest } from '../src/outfits/engine';
+import { goesWith, suggest, verdict } from '../src/outfits/engine';
 import { mainPlans, morePlans, planById } from '../src/outfits/occasions';
 import { make, sample } from './wardrobe';
 
@@ -79,4 +79,25 @@ it('finds partners for one item', () => {
   const list = goesWith(sample.find((i) => i.id === 'goldSkirt')!, sample);
   expect(list).toHaveLength(3);
   expect(list.some((i) => ['dress', 'saree', 'skirt', 'trousers'].includes(i.type))).toBe(false);
+});
+
+it('judges a look the same on both outfit screens', () => {
+  let seen = 0;
+  for (const plan of [...mainPlans, ...morePlans('IN')])
+    for (const l of suggest(sample, plan, { ...me, styles: [] }, today)) {
+      if (l.reasons.some((r) => r.endsWith('are made for each other.'))) {
+        seen++;
+        expect(verdict(l.items, me)).toBe('Made for each other');
+      }
+    }
+  expect(seen).toBeGreaterThan(3);
+  const blueGold = [make('a', 'shirt', 'blue'), make('b', 'skirt', 'gold'), make('c', 'flats', 'green'), make('d', 'bag', 'red')];
+  expect(verdict(blueGold, me)).toBe('Made for each other');
+});
+
+it('does not call shoes comfortable while their type is unsure', () => {
+  const shoe = { ...make('f', 'flats', 'green'), unsure: true };
+  const looks = suggest([make('t', 'shirt', 'blue'), make('s', 'trousers', 'grey'), make('t2', 'top', 'white'), make('s2', 'skirt', 'black'), shoe], planById('office'), emptyProfile, today);
+  expect(looks.length).toBeGreaterThan(1);
+  looks.forEach((l) => expect(l.reasons.join()).not.toMatch(/omfortable shoes/));
 });

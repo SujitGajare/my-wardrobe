@@ -52,7 +52,8 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
   const original = showsPhoto(item);
 
   const pickType = (type: TypeId) => {
-    if (type !== item.type) change({ type, occasions: [...typeInfo(type).occasions], fabric: item.fabric && typeInfo(type).fabrics.includes(item.fabric) ? item.fabric : null });
+    if (type !== item.type) change({ type, unsure: false, occasions: [...typeInfo(type).occasions], fabric: item.fabric && typeInfo(type).fabrics.includes(item.fabric) ? item.fabric : null });
+    else if (item.unsure) change({ unsure: false });
     if (!typeChoices.includes(type)) setTypeChoices([type, ...typeChoices].slice(0, 3));
     setMore(null);
   };
@@ -76,6 +77,11 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
         {!item.cutout && <Txt style={{ color: soft, fontSize: 15, marginTop: -8 }}>The item could not be cut out, so the photo is used as it is. A plain background helps.</Txt>}
         <View style={{ gap: 8 }}>
           <Label>Type</Label>
+          {item.unsure && item.typeGuesses[1] && (
+            <Txt style={{ backgroundColor: '#ffe9ad', borderRadius: 16, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, lineHeight: 21 }}>
+              Not sure here. {typeInfo(item.typeGuesses[0]).label} or {typeInfo(item.typeGuesses[1]).label.toLowerCase()}? Tap the right one.
+            </Txt>
+          )}
           <ChipRow>
             {typeChoices.map((t) => <Chip key={t} title={typeInfo(t).label} on={item.type === t} onPress={() => pickType(t)} />)}
             <Chip title="All types" on={false} onPress={() => setMore('type')} />
@@ -84,7 +90,7 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
         <View style={{ gap: 8 }}>
           <Label>Colour</Label>
           <ChipRow>
-            {colorChoices.map((c) => <Swatch key={c} color={colors[c].hex} label={colors[c].label} on={item.color === c} onPress={() => pickColor(c)} />)}
+            {colorChoices.map((c) => <Swatch key={c} color={colors[c].hex} many={c === 'multi'} label={colors[c].label} on={item.color === c} onPress={() => pickColor(c)} />)}
             <Chip title="All colours" on={false} onPress={() => setMore('color')} />
           </ChipRow>
         </View>
@@ -100,7 +106,7 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
           onPress={() => setNotice({ title: 'Remove this item?', text: 'Its photo and any saved looks with it are deleted. You can photograph it again later.', action: { title: 'Remove it', danger: true, run: () => removeItem(item.id) } })} />
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingBottom: bottom + 16, paddingTop: 6 }}>
-        <Button title={editing ? 'Save' : last ? 'Done, open my wardrobe' : 'Looks right, next'} onPress={() => { change({ checked: true }); onNext(); }} />
+        <Button title={editing ? 'Save' : last ? 'Done, open my wardrobe' : 'Looks right, next'} onPress={() => { change({ checked: true, unsure: false }); onNext(); }} />
       </View>
       <Sheet open={more === 'type'} onClose={() => setMore(null)}>
         <Title size={28}>What is it?</Title>
@@ -120,7 +126,7 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingTop: 14, rowGap: 14 }}>
           {colorIds.map((c) => (
             <Pressable key={c} accessible={false} onPress={() => pickColor(c)} style={{ width: '25%', alignItems: 'center', gap: 4 }}>
-              <Swatch size={50} color={colors[c].hex} label={colors[c].label} on={item.color === c} onPress={() => pickColor(c)} />
+              <Swatch size={50} color={colors[c].hex} many={c === 'multi'} label={colors[c].label} on={item.color === c} onPress={() => pickColor(c)} />
               <Txt style={{ fontSize: 13, lineHeight: 17, textAlign: 'center' }}>{colors[c].label}</Txt>
             </Pressable>
           ))}

@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { analyse, cutOut } from '../vision/analyse';
-import { forJewellery } from '../vision/color';
 import { typeInfo } from './catalog';
 import { kv } from './kv';
 import { emptyProfile, readItem, readLook, readProfile, today, type Item, type Profile, type SavedLook } from './model';
@@ -135,13 +134,12 @@ async function process(id: string) {
   if (!item) return;
   const name = `${id}-cut.webp`;
   try {
-    const { hasCutout, types, colors: seen } = await analyse(item.photo, name);
+    const { hasCutout, types, unsure, colors } = await analyse(item.photo, name);
     if (!state.items.some((i) => i.id === id)) return deletePhoto(name); // removed while it was being worked on
     const type = types[0];
-    const colors = typeInfo(type).category === 'Jewellery' ? forJewellery(seen) : seen;
     updateItem(id, {
       status: 'ready', cutout: hasCutout ? name : null, useOriginal: !hasCutout,
-      type, typeGuesses: types.slice(0, 3), color: colors[0] ?? 'multi', colorGuesses: colors.slice(0, 5), occasions: [...typeInfo(type).occasions],
+      type, typeGuesses: types.slice(0, 3), unsure, color: colors[0] ?? 'multi', colorGuesses: colors.slice(0, 5), occasions: [...typeInfo(type).occasions],
     });
   } catch (e) {
     console.warn('Could not read the photo', e);
@@ -155,7 +153,7 @@ export async function addPhoto(uri: string): Promise<string> {
   await importPhoto(uri, photo);
   put({
     id, photo, cutout: null, useOriginal: false, status: 'working', checked: false, type: 'top', color: 'multi', fabric: null,
-    occasions: [], typeGuesses: [], colorGuesses: [], worn: [], addedAt: Date.now(),
+    occasions: [], typeGuesses: [], unsure: false, colorGuesses: [], worn: [], addedAt: Date.now(),
   });
   void work(id);
   return id;
