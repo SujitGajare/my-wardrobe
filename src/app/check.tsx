@@ -106,7 +106,7 @@ function Form({ item, editing, place, last, onNext, onBack }: { item: Item; edit
           onPress={() => setNotice({ title: 'Remove this item?', text: 'Its photo and any saved looks with it are deleted. You can photograph it again later.', action: { title: 'Remove it', danger: true, run: () => removeItem(item.id) } })} />
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingBottom: bottom + 16, paddingTop: 6 }}>
-        <Button title={editing ? 'Save' : last ? 'Done, open my wardrobe' : 'Looks right, next'} onPress={() => { change({ checked: true, unsure: false }); onNext(); }} />
+        <Button title={editing ? 'Save' : last ? 'Done, open my wardrobe' : 'Looks right, next'} onPress={() => { change({ checked: true }); onNext(); }} />
       </View>
       <Sheet open={more === 'type'} onClose={() => setMore(null)}>
         <Title size={28}>What is it?</Title>
